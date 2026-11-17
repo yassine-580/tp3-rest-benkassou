@@ -1,6 +1,7 @@
 package ma.emsi.benkassou.tp3.resource;
 
 import ma.emsi.benkassou.tp3.llm.LlmClientForGuideTouristique;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
@@ -19,6 +20,7 @@ import java.io.StringReader;
 import java.util.Set;
 import java.util.logging.Logger;
 
+@RequestScoped
 @Path("/guide")
 @Produces(MediaType.APPLICATION_JSON)
 public class GuideTouristiqueResource {
