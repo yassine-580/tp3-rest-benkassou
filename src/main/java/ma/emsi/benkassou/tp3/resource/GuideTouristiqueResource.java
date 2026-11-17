@@ -6,10 +6,12 @@ import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonString;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -29,15 +31,25 @@ public class GuideTouristiqueResource {
     /**
      * Retourne des idées de visite et une estimation du prix d'un repas.
      * @param lieu le nom d'une ville ou d'un pays
+     * @param nb le nombre de lieux à retourner (par défaut 2)
      * @return le guide au format JSON ou un message d'erreur
      */
     @GET
     @Path("lieu/{ville_ou_pays}")
-    public Response endroitsDeVisite(@PathParam("ville_ou_pays") String lieu) {
+    public Response endroitsDeVisite(@PathParam("ville_ou_pays") String lieu,
+                                    @DefaultValue("2") @QueryParam("nb") String nb) {
         if (lieu == null || lieu.isBlank() || lieu.length() > 120) {
             return erreur(400, "Indiquez une ville ou un pays (120 caractères au plus).");
         }
-        int nombre = 2;
+        int nombre;
+        try {
+            nombre = Integer.parseInt(nb);
+        } catch (NumberFormatException e) {
+            return erreur(400, "Le paramètre nb doit être un entier entre 1 et 10.");
+        }
+        if (nombre < 1 || nombre > 10) {
+            return erreur(400, "Le paramètre nb doit être un entier entre 1 et 10.");
+        }
         try {
             String resultat = client.endroitsDeVisite(lieu.strip(), nombre);
             return Response.ok(lireGuide(resultat, nombre)).build();
